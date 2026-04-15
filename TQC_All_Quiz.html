@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>TQC+ HTML5 專業練習系統(已更新) (135題版)</title>
+    <style>
+        :root { --p: #2563eb; --s: #10b981; --e: #ef4444; --bg: #f1f5f9; }
+        body { font-family: sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; margin: 0; }
+        .card { background: white; width: 100%; max-width: 800px; margin: auto; padding: 30px; border-radius: 15px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .header { border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .q-text { font-size: 1.25rem; font-weight: 600; line-height: 1.5; margin-bottom: 20px; color: #1e293b; white-space: pre-wrap; }
+        .multi-badge { display: inline-block; background: #f59e0b; color: white; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-bottom: 10px; }
+        .options { display: grid; gap: 10px; }
+        .btn { padding: 15px; border: 2px solid #e2e8f0; border-radius: 10px; background: white; text-align: left; cursor: pointer; transition: 0.2s; font-size: 1rem; width: 100%; }
+        .btn:hover:not(:disabled) { border-color: var(--p); background: #eff6ff; }
+        .chk-label { display: flex; align-items: flex-start; gap: 12px; padding: 15px; border: 2px solid #e2e8f0; border-radius: 10px; cursor: pointer; transition: 0.2s; font-size: 1rem; user-select: none; }
+        .chk-label:hover { border-color: var(--p); background: #eff6ff; }
+        .chk-label input[type=checkbox] { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; cursor: pointer; accent-color: var(--p); }
+        .chk-label.correct { background: var(--s) !important; color: white; border-color: var(--s); }
+        .chk-label.wrong   { background: var(--e) !important; color: white; border-color: var(--e); }
+        .chk-label.missed  { background: #f59e0b !important; color: white; border-color: #f59e0b; }
+        .btn.correct { background: var(--s) !important; color: white; border-color: var(--s) !important; }
+        .btn.wrong   { background: var(--e) !important; color: white; border-color: var(--e) !important; }
+        .footer { margin-top: 30px; display: flex; gap: 10px; }
+        #confirm-btn { flex: 1; padding: 15px; background: #f59e0b; color: white; border: none; border-radius: 10px; cursor: pointer; display: none; font-size: 1.1rem; }
+        #next-btn    { flex: 1; padding: 15px; background: var(--p); color: white; border: none; border-radius: 10px; cursor: pointer; display: none; font-size: 1.1rem; }
+        .progress-container { width: 100%; background: #e2e8f0; height: 8px; border-radius: 4px; margin-bottom: 10px; }
+        .progress-bar { height: 100%; background: var(--p); width: 0%; border-radius: 4px; transition: 0.3s; }
+        .result-msg { margin-top: 12px; font-size: 0.95rem; font-weight: 600; display: none; }
+        .result-msg.ok  { color: var(--s); }
+        .result-msg.bad { color: var(--e); }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header">
+        <div><strong>TQC+ HTML5 模擬考</strong></div>
+        <div id="stats">答對: 0 | 題號: 1/135</div>
+    </div>
+    <div class="progress-container"><div id="pb" class="progress-bar"></div></div>
+    <div id="quiz-area">
+        <div id="multi-badge" class="multi-badge" style="display:none;">複選題（可勾選多個答案後按確認）</div>
+        <div id="q-content" class="q-text">載入題目中...</div>
+        <div id="opt-area" class="options"></div>
+        <div id="result-msg" class="result-msg"></div>
+    </div>
+    <div class="footer">
+        <button id="confirm-btn" onclick="confirmMulti()">確認答案</button>
+        <button id="next-btn" onclick="next()">下一題</button>
+    </div>
+</div>
+<script>
+const bank = [{"q":"HTML5提供下列哪些即時通訊支援？","a":"13","o":["即時的WebSocket連線","運用JavaScript來執行多執行緒（Multi-Thread）運算","通知服務的提示訊息（Notifications），以便於有新訊息在作業系統桌面即顯示訊息","提供即時通訊（Instant Message）功能"]},{"q":"如附圖所示程式碼，關於其執行結果，下列哪一項正確？\n\n<script type=\"text/javascript\">\nvar x,X;\nx=1+2;\nX=\"3\"+\"4\";\ndocument.write(x+X);\n<\/script>","a":"2","o":["1234","334","10","234"]},{"q":"關於JavaScript在網頁設計所能發揮的功能，不包含下列哪一項？","a":"2","o":["用於相關元素事件（Event）驅動","可以用來驗證且更正資料","偵測拜訪者（Visitor）之瀏覽器","建立會期（Session）與Cookie資訊"]},{"q":"在撰寫JavaScript時，在下列哪一種情況下使用For Loop最適當？","a":"3","o":["只有知道停止條件x>y","已知起始值i=0，但迴圈結束是由條件x>y來判斷的","已知終值n與每次迴圈固定改變的值i=i+2","至少要執行一次迴圈"]},{"q":"在事件屬性之鍵盤操作程式中，關於執行的事件順序，下列敘述哪一項正確？","a":"2","o":["onkeydown→onkeyup→onkeypress","onkeydown→onkeypress→onkeyup","onkeypress→onkeydown→onkeyup","onclick→onkeydown→onkeyup"]},{"q":"關於HTML5之改善說明，下列敘述哪一項錯誤？","a":"3","o":["將多媒體之視訊（Video）和音訊（Audio）分開來定義","新加入了日期、URL、E-Mail住址之表單輸入","定義了canvas元素以使用HTML5相關元素在網頁上畫圖","保留<b>和<i>標籤，但是代表的意思已有所不同，其他的<u>、<font>、<center>標籤則已被\nCSS所取代了"]},{"q":"如附圖所示程式碼，HTML5原始碼執行後的結果應為下列哪一項？\n\n<!doctype html>\n<meta charset=utf-8>\n<title>Blog</title>\n<p>Today is a wonderful day!</p>","a":"3","o":["因為網頁中漏了<head>，<body>等標籤，所以網頁將顯示出錯誤","因為瀏覽器無法解讀此網頁，所以無法執行","仍可以正常執行，且瀏覽器將補上相關標籤再顯示結果","不同瀏覽器會有不同的解讀，有些可執行，有些則完全看不到網頁"]},{"q":"關於<iframe>與<embed>兩個標籤之比較，下列敘述哪一項錯誤？","a":"2","o":["<iframe>標籤可以切割畫面以加入不同的網頁，<embed>標籤則用來表示單一多媒體顯示","<iframe>標籤可以使用seamless屬性以不顯示捲軸，使網頁看起來像一般網頁，但是<embed>標\n籤則可用捲軸來檢視大張圖片","這兩個標籤都允許存取來自其他網域的資料來源","<iframe>標籤所加入的內容可以是各式各樣的網頁，但<embed>標籤則以多媒體圖片、視訊\n（Video）、音訊（Audio）等特定內容為主"]},{"q":"HTML5新增了多媒體標籤，關於這項技術的支援程度，下列敘述哪一項錯誤？","a":"2","o":["運用<embed>標籤，瀏覽器可以自行辨識所要瀏覽媒體的格式，進而使用相對應的解碼程式來解\n析圖像（Image）、視訊（Video）、以及音訊（Audio）","每一種Codec都已包含於HTML5中，以簡化不同瀏覽器所使用","定義的多媒體格式，主要是依循MIME型態（可由檔案延伸來判斷）","媒體來源主要定義在src屬性，它可以是任何URL以連結媒體來源"]},{"q":"下列哪一種功能不需要JavaScript來設計即可運作？","a":"4","o":["Web Workers","Geolocation","Local Data Storage","GIF Animation"]},{"q":"關於JavaScript，下列敘述哪些錯誤？","a":"34","o":["JavaScript採用物件導向程式設計","JavaScript為直譯式程式語言","JavaScript為伺服器端（Server-Side）執行之程式","JavaScript之程式可以放置於<code></code>標籤之中來執行產生互動效果"]},{"q":"如附圖所示程式碼，關於JavaScript中使用物件屬性的存取方式，下列哪些指令的用法正確？\n\nvar myRec={\n  name:\"Paul\",\n  age:25\n};","a":"12","o":["myRec.name=\"Tommy\";","myRec[\"age\"]=26;","myRec[age]=27;","myRec[1]=\"Tommy\";"]},{"q":"如附圖所示程式碼，下列哪一項為其執行結果？\n\n<script type=\"text/javascript\">\nvar person={fname:\"Eddy\",lname:\"Lin\",age:20};\nvar x;\nfor(x in person){\n  document.write(person[x]+\" \");\n}\n<\/script>","a":"3","o":["fname:\"Eddy\",lname:\"Lin\",age:20","fname lname age","Eddy Lin 20","Array{1,2,3}"]},{"q":"如附圖所示程式碼，關於該程式，下列哪一項執行結果錯誤？\n\n<script type=\"text/javascript\">\nvar myRec1={\n  name:\"Paul\",\n  age:25,\n};\nvar myRec2={\n  name:\"Tommy\",\n  age:26,\n};\nvar myRec3=myRec2;\nvar test1=myRec1==myRec2;\nvar test2=myRec1===myRec2;\nvar test3=myRec2==myRec3;\nvar test4=myRec2===myRec3;\n<\/script>","a":"4","o":["test1為false","test2為true","test3為false","test4為false"]},{"q":"關於JavaScript的陣列存取A=[25,\"Tommy\",true]，下列敘述哪一項錯誤？","a":"2","o":["宣告且給定初始值：var A=[25,\"Tommy\",true];","可以混合使用A[0]與A[\"name\"]來存取同一欄位的資料","當A[0]=25時，再使用A[\"age\"]=18可以新增年齡資料","尚未指定A[3]的值時，跳過A[3]以使用A[4]=\"test\"來存取資料"]},{"q":"欲將JavaScript的陣列進行排序，可以選用下列哪一種陣列內建方法？","a":"4","o":["shift()","push(<item>)","reverse()","sort()"]},{"q":"HTML5使用了一種方法，讓Web人員可以通過viewport控制視窗可見區域，請問如附圖所示程式\n碼，下列敘述哪一項錯誤？\n\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, user-scalable=no;\">","a":"4","o":["初始值1代表縮放比例100%","maximum-scale 小於初始值時，以maximum倍數為初始值","viewport 是專為手機瀏覽器設計的 meta 標籤","user-scalable 設定 no是錯誤的，應改為0才能執行"]},{"q":"網頁內容除了文字以外最重要的就是圖片，同時也能輔助文字說明，下列敘述哪些正確？","a":"123","o":["網頁圖片可包含的副檔名為.gif、.jpg(JPEG)、.png","目前只有.png與.gif檔能支援背景透明效果","設定圖片的連結網址可使用href屬性","如果要設定圖片在網頁上開啟的樣式，需要由alt來設定"]},{"q":"關於特定編排的標籤元素使用，下列敘述哪一項錯誤？","a":"3","o":["要顯示JavaScript程式碼於網頁上時可以使用<code>標籤","要標示特定某一段文字以網底顏色來標註時可以使用<mark>標籤","要顯示現在時間，可以使用<time>標籤","要顯示修正某一段文字時，可以同時使用<del>和<ins>標籤"]},{"q":"關於Document Object Model（DOM），下列敘述哪一項錯誤？","a":"1","o":["DOM是用來連結PHP和HTML文件的內容","可以透過DOM來新增、移除、以及操作元素","可以透過DOM之事件來與使用者互動","可以完全地控制CSS樣式設計"]},{"q":"關於HTML5之全域屬性，下列敘述哪一項錯誤？","a":"4","o":["Draggable屬性是設定元素內容是否可用滑鼠拖曳複製","元素中可包含全域屬性Accesskey來提供鍵盤的捷徑","全域屬性是指所有元素中加入這類的元素可以在網頁任何地方執行，例如：Spellcheck設定是否檢\n查元素的英文拼字","全域屬性dir是指電腦中的檔案目錄"]},{"q":"當顯示的寬度不夠時，可使用下列哪一項元素，讓一個較長的英文字自動斷行？","a":"3","o":["p","nobr","wbr","br"]},{"q":"關於HTML5 Doctype的表示法，下列敘述哪一項正確？","a":"1","o":["<!DOCTYPE html>","<!DOCTYPE html PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\"\n\"http://www.w3.org/TR/html4/loose.dtd\">","<!DOCTYPE html PUBLIC\"-//W3C//DTD XHTML 1.0 Transitional//EN\"\n\"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">","<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.1//EN\"\n\"http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd\">"]},{"q":"如附圖所示程式碼，於HTML標籤中，方框處的div元素及p元素，應該各換成下列哪一種元素較為\n適合？\n\n<div>\n  <img src=\"bubbles-work.jpeg\"\n  Alt=\"Bubbles,sitting in his office chair,work on his latest project intently.\">\n  <p>Bubbles at work</p>\n</div>","a":"4","o":["<div>改成<section>、<p>改成<cite>","<div>改成<article>、<p>改成<dfn>","<div>改成<aside>、<p>改成<strong>","<div>改成<figure>、<p>改成<figcaption>"]},{"q":"下列哪一種元素，適合用來表示在文章中，另外插入的文本？","a":"2","o":["insert","ins","append","del"]},{"q":"下列哪一種屬性，適合用來表示縮寫的全名？","a":"2","o":["ref","title","item","dir"]},{"q":"如附圖所示，若要將文字表示成如圖lle及Me的上標字效果，應使用下列哪一種元素？\n\n（圖示）The most beautiful women are Mʳ Gwendoline and Mʳˢ Denise.\n（r 和 rs 為上標字）","a":"2","o":["sub","sup","kbd","code"]},{"q":"下列哪一種元素，適合用來表示使用者需透過鍵盤輸入的內容？","a":"1","o":["kbd","samp","var","mark"]},{"q":"下列哪一種元素，適合用來表示日期時間？","a":"1","o":["time","date","datetime","day"]},{"q":"下列哪一種為W3C建議可使用的HTML5元素？","a":"4","o":["frameset","noframe","frame","iframe"]},{"q":"關於article元素，下列敘述哪一項錯誤？","a":"2","o":["article元素通常擁有自己的標題","article元素中，不能再包含section元素","article元素，表示網頁中一段完整的文件","article元素，表示網頁中可單獨使用的文件"]},{"q":"關於section元素，下列敘述哪一項錯誤？","a":"4","o":["section元素不是一般的容器元素","section元素包含內容及標題","想要將一段文章，分成好幾段可以使用section元素","若只是為了定義樣式，或只是為了用JavaScript製作一些動態效果，section元素比div元素還適合\n使用"]},{"q":"使用超連結時，可使用下列哪一種屬性來定義超連結對象是要針對哪一類型的設備使用的，例如用來\n列印或是給手持裝置使用等？","a":"3","o":["target","type","media","rel"]},{"q":"關於header元素，下列敘述哪一項錯誤？","a":"4","o":["header元素內，可以加入資料表格（Table）","header元素內，不一定要加入heading元素","header元素內，可以加入搜尋表單","header元素內，不可以加入nav元素"]},{"q":"下列哪一種元素，適合用來表示網頁或文章作者的聯絡資訊？","a":"2","o":["section","address","aside","footer"]},{"q":"下列哪一種元素，最適合用來表示與網頁聯絡資訊無關的住址資訊？","a":"3","o":["address","section","p","footer"]},{"q":"下列哪一項並非W3C的DOM標準？","a":"2","o":["HTML DOM","XHTML DOM","XML DOM","Core DOM"]},{"q":"下列document物件的哪個方法可以將參數所指定的字串輸出至瀏覽器？","a":"3","o":["close()","open()","write()","writen()"]},{"q":"下列document物件的哪個方法不能取得name元素？","a":"1","o":["getElementById()","getElementByName()","getElementByClass()","getElementByTagName()"]},{"q":"下列哪一種元素可以用來描述一篇部落格的文章或者是一篇新聞？","a":"3","o":["figure","aside","article","section"]},{"q":"下列哪一種元素，不能使用target屬性？","a":"4","o":["area","a","base","link"]},{"q":"下列哪一種語法錯誤？","a":"3","o":["<datalist title=\"HTML5\">HTML5</datalist>","<option value=\"HTML5\">HTML5</option>","<label=\"HTML5\">HTML5</label>","<optgroup label=\"HTML5\">HTML5</optgroup>"]},{"q":"下列哪一種屬性不是<input type=\"range\">的可用屬性？","a":"2","o":["readonly","maxlength","autofocus","autocomplete"]},{"q":"如附圖所示三種程式碼的寫法，在瀏覽器上呈現結果，下列敘述哪一項正確？\n\n程式碼A：\n<input type=\"radio\" name=\"RadioGroup1\" value=\"A型\" id=\"RadioGroup1_0\"><label>A型</label>\n\n程式碼B：\n<label><input type=\"radio\" name=\"RadioGroup1\" value=\"A型\" id=\"RadioGroup1_0\"><label>A型</label>\n\n程式碼C：\n<input type=\"radio\" name=\"RadioGroup1\" value=\"A型\" id=\"RadioGroup1_0\"><label for=\"RadioGroup1_0\">A型</label>","a":"1","o":["程式碼A、程式碼B、程式碼C，三者結果一致","程式碼A、程式碼B、程式碼C，三者結果不一致","程式碼A、程式碼B結果相同，與程式碼C不一致","程式碼A、程式碼C結果相同，與程式碼B不一致"]},{"q":"關於meter元素，下列敘述哪些正確？","a":"124","o":["meter是HTML5新增的元素，是用來建立一個度量條","meter元素產生的內容為唯讀，使用者無法由瀏覽器對此欄位進行任何輸入或者操作","meter元素沒有設定max及min屬性時，預設值皆為0","對於無法支援meter的瀏覽器可以在標籤內容加入替代資訊，這些替代資訊只有在meter無法使用\n時才會出現"]},{"q":"關於legend元素，下列敘述哪一項錯誤？","a":"3","o":["legend為fieldset元素的子元素","legend是用來為表單元素群組設立一個標籤（標題）","legend可以為表單元素群組設立主標籤（標題）與副標籤（標題）","legend可以在<fieldset></fieldset>標籤之間的任何位置"]},{"q":"如附圖所示程式碼，在Chrome瀏覽器中，meter元素的屬性，value值低於low呈現紅色，value值\n位於low與high之間呈現黃色，value值高於high呈現綠色，該段程式碼會使meter呈現下列哪一種\n結果？\n\n<meter max=\"50\" value=\"55\" low=\"60\" high=\"80\" optimum=\"85\">55分</meter>","a":"3","o":["紅色","黃色","綠色","無法顯示"]},{"q":"關於候選清單（Datalist），下列敘述哪些正確？","a":"123","o":["Chrome瀏覽器在密碼欄位設定Datalist時，不會出現候選清單效果","Chrome瀏覽器在email欄位設定Datalist時，自動資料驗證不會作用","Chrome瀏覽器在email欄位設Datalist，不會出現候選清單效果","Datalist標籤與list標籤表現方式相同，都可在Chrome瀏覽器上替換使用"]},{"q":"下列敘述哪些正確？","a":"123","o":["可以單用下拉選單的元素做出群組化（Select Optgrout）選單的效果","縱使可以做到下拉選單，從畫面上還可以分辨出是用下拉選單還是群組化（Select Optgrout）選單\n元素做成的","如果再使用CSS可以做到從畫面上無法分辨出是用下拉選單還是群組化（Select Optgrout）選單元\n素做成的","<Optgroup>可以寫成巢狀結構，可寫出多層選單"]},{"q":"如附圖所示，在Chrome瀏覽器中，密鑰欄位的程式碼應為下列哪一段？\n\n（圖示：Chrome瀏覽器顯示密鑰欄位與送出按鈕）","a":"4","o":["<input type=\"key\" name=\"mykey\">","<input type=\"keygen\" name=\"mykey\">","<key gentype=\"rsa\" name=\"mykey\"/>","<keygen keytype=\"rsa\" name=\"mykey\"/>"]},{"q":"如附圖所示程式碼，為了增加可讀性，可透過指令來複寫系統內建的訊息，該程式碼就是用來針對表\n單內身分證號欄位ID_no格式不符時，告知更明確的錯誤資訊，請問底線的指令應為下列哪一項？\n\nvar ID_no=document.getElementById(\"ID_no\");\nID_no.form.onsubmit=function(){\n  ID_no.__________(ID_no.value+\"必須要有效的身分證號\");\n};","a":"3","o":["setValidity","setValidityMessage","setCustomValidity","setMessage"]},{"q":"如附圖所示程式碼，底線的屬性應為下列哪一項？\n\n<!DOCTYPE html>\n<html><body>\n<form action=\"demo_form.asp\" method=\"get\">\n  First name:<input type=\"text\" name=\"fname\"><br>\n  Last name:<input type=\"text\" name=\"lname\"><br>\n  <input type=\"submit\" value=\"Submit\">\n  <input type=\"submit\" __________ value=\"Submit using POST\" formaction=\"demo_post.asp\">\n</form>\n</body></html>","a":"2","o":["formaction","formmethod","formenctype","formtarget"]},{"q":"上網時難免會有一些安全疑慮，如果要確保安全性會設定sandbox屬性，請問附圖所示程式碼空白\n處，可為下列哪些選項？\n\n<iframe sandbox=\"__________\" src=\"test.html\" width=\"200\"></iframe>","a":"34","o":["allow","allow-script","allow-forms","空值"]},{"q":"required屬性可用在下列哪些地方？","a":"12","o":["input型態為text","textarea元素","input元素的hidden屬性","input元素的image屬性"]},{"q":"表單為設定method屬性時，其預設是用什麼方式送出？","a":"1","o":["Get","Send","Put","Post"]},{"q":"關於step間隔值屬性，下列敘述哪一項錯誤？","a":"2","o":["可為負值數","不可為小數點數值","可設定規則性成長或減少","可為number、range附加屬性"]},{"q":"關於表單欄位驗證的說明，下列敘述哪些正確？","a":"13","o":["可使用checkValidity()方法進行驗證","如果傳回值是false，那表示驗證無誤，如果是true，那表示驗證有問題","驗證有問題時，會觸發\"invalid\"事件","CustomValidity()可以自訂驗證錯誤"]},{"q":"如附圖所示程式碼，若要產生如圖的效果，讓游標點擊欄位時，邊框變灰，程式碼底線A處的內容應\n為下列哪一項？\n\n<form action=\"/action_page.php\">\n<body onload=\"document.getElementById('inputTxt')._A_()\">\n<input type=\"text\" id=\"inputTxt\" />\n</form>","a":"2","o":["autofocus","focus","cursor","input"]},{"q":"如附圖所示程式碼，產生的頁面如下圖，下列敘述哪些正確？\n\n<form action=\"demo_form1.asp\">\n  <input type=\"text\" name=\"Firstname\" placeholder=\"First name\" required><br>\n  <input type=\"submit\" value=\"Submit_01\">\n</form>\n<form action=\"demo_form2.asp\">\n  <input type=\"text\" name=\"Lastname\" placeholder=\"Last name\"><br>\n  <input type=\"submit\" value=\"Submit_02\">\n</form>\n（頁面顯示：[Submit_01] [Submit_02] 兩個按鈕）","a":"23","o":["網頁初始出現後直接點選Submit_01按鈕，會將First name值送至demo_form1.asp網頁","網頁初始出現後直接點選Submit_01按鈕，不會將First name值送至demo_form1.asp網頁","網頁初始出現後直接點選Submit_02按鈕，會將Last name值送至demo_form2.asp網頁","網頁初始出現後直接點選Submit_02按鈕，不會將Last name值送至demo_form2.asp網頁"]},{"q":"下列語法哪些正確？","a":"124","o":["<button type=\"submit\" formaction=\"http://exam:8080/form\" formmethod=\"post\">","<form method=\"get\" action=\"http://exam:8080/autoform\">","<button type=\"submit\" action=\"http://exam:8080/form\" formmethod=\"post\">","<button form=\"eform\" type=\"submit\">Submit form</button>"]},{"q":"下列哪些語法可以傳送email？","a":"123","o":["<Form Method=\"POST\" Action=\"mailto:html5@TQC.com\" Enctype=“text/plain”>","<a href=\"mailto:html5@TQC.com?subject=HTML5詢問&body=我有問題\">詢問</a>","function sendMail(obj){window.location.href=\"mailto:TQC< html5@TQC.com>?subject=\"+\nobj.e_name.value+\"<\"+obj.e_mail.value+\">詢問&body=\"+obj.e_body.value;}","<input type=\"email\">"]},{"q":"表單（Form）需要動態調整enctype屬性來達到上傳檔案的需求時，需要將form物件去設定其\nenctype屬性，下列哪一種語法可在IE上執行？","a":"3","o":["document.getElementById(\"form1\").enctype=\"multipart/form-data\";","document.getElementById(\"form1\").enctype=\"application/x-www-form-urlencoded\";","document.getElementById(\"form1\").encoding=\"multipart/form-data\";","document.getElementById(\"form1\").encoding=\"application/x-www-form-urlencoded\";"]},{"q":"下列關於HTML5 canvas敘述，哪一項是錯誤的？","a":"4","o":["canvas元素本身並沒有繪製能力，它僅是圖形的容器","canvas元素使用JavaScript在網頁上繪製圖像","getContext() 方法可返回一個對象，該對象提供了用於在畫布上繪圖的方法和屬性","getContext() 對象屬性和方法，可用於在畫布上繪製線條、矩形和圓形等等，但不可繪製文本"]},{"q":"下列哪一項為<canvas>標籤的用途？","a":"3","o":["Connect Remote Server","Local Database","Draw Images","Web SQL"]},{"q":"如附圖所示程式碼，關於media的寫法，下列敘述哪一項錯誤？\n\n<video>\n  <source media=\"value\">\n</video>","a":"2","o":["media=\"screen and (max-height:700px)\"","media=\"screen or (max-height:700px)\"","media=\"not screen and (max-height:700px)\"","media=\"screen,(max-height:700px)\""]},{"q":"當Video載入發生錯誤時，會觸發下列哪些事件？","a":"34","o":["onloadedmetadata","onsuspend","onerror","onloadstart"]},{"q":"下列哪些屬於互動式內容（Interactive Content）？","a":"12","o":["textarea","video（has controls attribute）","canvas","svg"]},{"q":"下列哪一種不屬於controls屬性的表達方法？","a":"2","o":["<video controls>…</video>","<video controls=\"play\">…</video>","<video controls=\"controls\">…</video>","<video controls=\"\">…</video>"]},{"q":"下列哪一種為Audio使用到的標籤？","a":"2","o":["<object>標籤","<source>標籤","<datalist>標籤","<embed>標籤"]},{"q":"如附圖所示程式碼，關於Canvas的使用，下列哪一項為其執行結果？\n\nHTML：\n<canvas id=\"myCanvas\">\n  Your browser does not support the canvas element.\n</canvas>\n\nJavaScript：\nvar c=document.getElementById(\"myCanvas\");\nvar ctx=c.getContext(\"2d\");\nctx.moveTo(10,10);\nctx.lineTo(50,50);\nctx.stroke();\n\n（結果圖示：甲、乙、丙、丁四個不同圖形選項）","a":"3","o":["甲","乙","丙","丁"]},{"q":"如附圖所示程式碼片斷，下列敘述哪些錯誤？\n\nvar c=document.getElementById(\"myCanvas\");\nvar ctx=c.getContext(\"2d\");\nctx.fillRect(10,10,50,100);","a":"234","o":["繪製矩形圖形","繪製背景顏色為白色","hight=10px，width=10px","x座標=50，y座標=100"]},{"q":"在Video元素中，下列哪一種屬性屬於立即可用（Immediately Available）？","a":"2","o":["currentSrc","videoWidth","height","duration"]},{"q":"下列哪一項不是SVG的特性？","a":"4","o":["可用來設計動畫","圖像縮放不會失真","可以壓縮","HTML格式的圖形"]},{"q":"在Media Elements中，下列哪一項不為media.error.code的回傳值？","a":"3","o":["MEDIA_ERR_ABORTED(1)","MEDIA_ERR_NETWORK(2)","MEDIA_ERR_ENCODE(3)","MEDIA_ERR_SRC_NOT_SUPPORTED(4)"]},{"q":"媒體資料（Media Data）於資料取得（Fetching）過程中，由使用者中止時，下列敘述哪些正確？","a":"12","o":["media.error.code=MEDIA_ERR_ABORTED","if(media.readyState=HAVE_NOTHING) then(media.networkState=NETWORK_EMPTY)","media.readyState=HAVE_NOTHING","media.networkState=NETWORK_IDLE"]},{"q":"在<canvas>標籤中，下列哪些為漸變（Gradient）可使用的類型？","a":"13","o":["linear","sweep","radial","elliptical"]},{"q":"textAlign為控制<canvas>標籤文字對齊的屬性，下列哪一項不為textAlign的值？","a":"2","o":["right","top","left","start"]},{"q":"下列哪一種是當媒體（Media）運行中止時，所觸發的事件？","a":"2","o":["onsuspend","onabort","onstop","onended"]},{"q":"下列哪一項是定義類別選擇器（Class Selector）的語法？","a":"1","o":[".myClass{color:red;}","#myClass{color:red;}","@myClass{color:red;}","*myClass{color:red;}"]},{"q":"如附圖所示程式碼，假設有以下的CSS後代選擇器（Descendant Selectors）設定，所產生的「網頁內\n容」文字顏色應為下列哪一種？\n\n<style type=\"css\">\nh1{color:red}\nem{color:blue}\nh1 em{color:black}\n*{color:green}\n</style>\n\n套用於：<h1>這是我的<em>網頁內容</em></h1>","a":"4","o":["紅色（Red）","綠色（Green）","藍色（Blue）","黑色（Black）"]},{"q":"如附圖所示程式碼，關於CSS3撰寫，下列哪一項為此程式碼的語法錯誤個數？\n\n<html>\n<head>\n<style type=\"text/css\">\ndiv.box{\n  box-sizing:border-box;\n  width:40%;\n  border:solid red;\n}\n</style>\n</head>\n<body>\n<div class=\"box\"> Box content </div>\n</body>\n</html>","a":"2","o":["一個","兩個","三個","四個"]},{"q":"若要設定文字的背景色為紅色，下列哪一種語法無法達到此功能？","a":"1","o":["background-color:rgb(#ff0000)","background-color:rgb(255,0,0);","background-color:hsl(0,100%,50%);","background-color:red;"]},{"q":"下列哪些是background-origin屬性的設定值？","a":"123","o":["padding-box","border-box","content-box","margin-box"]},{"q":"關於語法border:2px solid; border-radius:25px的功能，下列敘述哪些正確？","a":"23","o":["產生半徑 25px 正圓邊框","產生圓角長方形邊框","邊框寬度 2px","邊框長度 2px"]},{"q":"關於邊框（Border），下列敘述哪一項錯誤？","a":"2","o":["border-radius是在CSS3才加入的語法","border-round的功能是產生圓角的邊框（Border）","border:2px solid指定邊框（Border）是寬度為2 pixel的實線","border-image可以把指定圖案作為邊框（Border）"]},{"q":"關於設定字型的語法，下列敘述哪些正確？","a":"24","o":["p{font:\"Times New Roman\";}","p{font-family:\"Times New Roman\",Times,serif;}","p{font=\"Times New Roman\";}","p{font-style:oblique;}"]},{"q":"設定字型的語法中，下列敘述哪一項為font-family:\"Times New Roman\",Serif 所代表的意思？","a":"2","o":["限制只能用到\"Times New Roman\"與Serif兩種字型","優先使用\"Times New Roman\"，如果沒有則採用Serif","h1採用\"Times New Roman\"，h2採用Serif","一般採用”Times New Roman”，粗體採用Serif"]},{"q":"下列哪一項為box-sizing屬性的功能？","a":"3","o":["定義指定元素的大小","定義指定元素大小改變的方式","指定元素放入某個區域的方式","指定元素高度"]},{"q":"下列哪些是text-align屬性允許的值？","a":"1234","o":["left","right","center","justify"]},{"q":"下列哪一種屬性可使英文單字之間產生間距？","a":"3","o":["white-space","letter-spacing","word-spacing","text-indent"]},{"q":"下列哪一項設定值可以用text-decoration屬性將HTML元素的文字加上刪除線？","a":"1","o":["line-through","overline","none","underline"]},{"q":"下列哪一項敘述可以將項目符號指定為圖檔01.gif？","a":"3","o":["list-style-type:url(01.gif)","list-style-image:01.gif","list-style:url(01.gif)","list-style-position:01.gif"]},{"q":"下列哪些敘述可以將彈性項目的排版方向，設為「由左而右」（書寫方向從左至右時）？","a":"14","o":["flex-direction:row","flex-direction:row-reverse","flew-wrap:nowrap","flex-flow:row"]},{"q":"下列哪一項敘述會讓項目沒有任何彈性？","a":"3","o":["flex:initial","flex:auto","flex:none","flex:1"]},{"q":"如附圖所示，（圖一）的水平彈性容器寬度為1000px，若將容器寬度縮小為800px（如（圖二）），\n請問下列哪一項依序為A、B、C三個項目縮小後的像素寬度值？\n\n（圖一）水平彈性容器寬度1000px：\nA: flex-shrink:2; width:250px;\nB: flex-shrink:1; width:500px;\nC: flex-shrink:2; width:250px;\n\n（圖二）容器縮小為800px：\nA: flex-shrink:2; width:___px;\nB: flex-shrink:1; width:___px;\nC: flex-shrink:2; width:___px;","a":"2","o":["170、460、170","183.3、433.3、183.3","160、480、160","165、470、165"]},{"q":"如附圖所示，（圖一）的水平彈性容器寬度為900px，A、B、C三個項目寬度分別為100px、\n250px、100px，若利用（圖二）的flex-grow屬性，使A、B、C三個項目依成長係數比擴展，以填滿\n水平彈性容器，請問下列哪一項依序為A、B、C三個項目擴展後的像素寬度值？\n\n（圖一）水平彈性容器寬度900px：\nA: flex-grow:0; width:100px;\nB: flex-grow:0; width:250px;\nC: flex-grow:0; width:100px;\n\n（圖二）利用flex-grow屬性擴展：\nA: flex-grow:0.5; width:___px;\nB: flex-grow:1.5; width:___px;\nC: flex-grow:0.5; width:___px;","a":"2","o":["325、250、325","190、520、190","180、540、180","195、510、195"]},{"q":"CSS3支援多欄配置，下列哪些屬於多欄配置的屬性？","a":"123","o":["column-count","column-gap","column-rule","column-add"]},{"q":"如附圖所示程式碼，會產生下列哪一種效果？\n\n<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\">\n<defs>\n  <linearGradient id=\"grad\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\">\n    <stop offset=\"0%\" style=\"stop-color:rgb(255,255,0);stop-opacity:1\" />\n    <stop offset=\"100%\" style=\"stop-color:rgb(255,0,0);stop-opacity:1\" />\n  </linearGradient>\n</defs>\n<ellipse cx=\"200\" cy=\"70\" rx=\"85\" ry=\"55\" fill=\"url(#grad)\" />\n</svg>","a":"3","o":["甲","乙","丙","丁"]},{"q":"關於語法repeating-radial-gradient(white,black 20px,white 20px)產生的效果，下列敘述哪些正確？","a":"13","o":["產生黑白相間的同心圓","產生兩個不重疊的黑色橢圓，邊框寬度20px","圓心是白色","產生一個黑色橢圓"]},{"q":"關於跑馬燈（Marquee），下列敘述哪些正確？","a":"123","o":["overflow-style可用來指定跑馬燈（Marquee）捲動的方式","marquee-style可用來指定跑馬燈（Marquee）捲動的方式","marquee-direction可用來指定跑馬燈（Marquee）捲動的方式","overflow-direction可用來指定跑馬燈（Marquee）捲動的方式"]},{"q":"媒體查詢（Media Queries）語法\"not screen and (color)\"在下列哪一種情況的值會是true？","a":"1","o":["媒體（Media）不是彩色螢幕（Color Screen）","媒體（Media）是彩色螢幕（Color Screen）","媒體（Media）不是螢幕（Screen）或不是彩色","永遠不會"]},{"q":"若要設定一個CSS只有在螢幕是直立或是投影機是直立的情況下執行，應該用下列哪一種語法？","a":"3","o":["@media screen and projection and (orientation:portrait)","@media screen,(orientation:portrait) or projection, (orientation:portrait)","@media screen and (orientation:portrait), projection and (orientation:portrait)","@media screen and(orientation:portrait) or projection and (orientation:portrait)"]},{"q":"如附圖所示程式碼，會產生下列哪一種圖形（忽略瀏覽器前綴（Prefix））？\n\nwidth:200px;\nheight:100px;\nbackground-image:linear-gradient(to top,white,black);\ntransform:translate(100px,100px) rotate(30deg);","a":"3","o":["甲","乙","丙","丁"]},{"q":"關於CSS轉換（Transformation）的語法，下列哪些錯誤？","a":"34","o":["scale(3)","skewY(20deg)","rotate(20,30)","rotate3d(120deg,1,3,1)"]},{"q":"媒體查詢（Media Queries）語法all and(min-width:50px)在下列哪一種情況的值會是true？","a":"3","o":["所有情況","沒有任何情況","寬度大於50px","寬度小於50px"]},{"q":"如附圖所示，若要將附圖左變成附圖右，可用下列哪一段程式碼來達成？\n\n（圖示：左圖為黑白漸層矩形，右圖為旋轉後的黑白漸層矩形）","a":"1","o":["transform:rotateX(-70deg);","transform:rotateY(-70deg);","transform:rotateZ(-70deg);","transform:rotate(-70deg);"]},{"q":"關於轉換（Transformation），下列敘述哪些正確？","a":"134","o":["scale(2,2)和scale(2)的效果一樣","translate(2px,2px)和translate(2px)的效果一樣","skewX(10deg)和skewX(-350deg)的效果一樣","rotate3d(1,0,0,10deg)和rotateX(10deg)的效果一樣"]},{"q":"在3D轉換（Transformation）裡面，matrix3d方法需要輸入的參數個數，應為下列哪一項？","a":"4","o":["2","3","6","16"]},{"q":"下列哪一個屬性定義了動畫何時開始，且允許動畫在應用後的某個時間開始執行？","a":"4","o":["animation-stop","animation-start","animation-control","animation-delay"]},{"q":"下列哪一個CSS屬性定義動畫（Animation）的運行方向？","a":"4","o":["animation","animation-run","animation-repeat","animation-direction"]},{"q":"下列哪一個CSS屬性定義將在動畫規則中進行動畫處理的屬性？","a":"1","o":["@keyframes","animation-origin","transform","animation"]},{"q":"下列哪一個屬性指定動畫應運行的次數？","a":"3","o":["animation-repeat","animation-count","animation-iteration-count","animation-delay"]},{"q":"下列哪一種為屬性animation-timing-function的功能？","a":"3","o":["只能決定動畫（Animation）重複次數","只能決定動畫（Animation）周期長度","決定一個動畫（Animation）在一周期內變化方式","決定動畫（Animation）重複次數，周期長度，及延遲時間"]},{"q":"下列哪些是屬性animation-fill-mode的預設值？","a":"4","o":["forwards","backwards","both","none"]},{"q":"下列哪一項是HTML5支援的Web儲存（Web Storage）功能？","a":"3","o":["globalStorage","applicationStorage","localStorage","tempStorage"]},{"q":"HTML5建議每個網站可使用的Web儲存（Web Storage）大小，應為下列哪一項？","a":"2","o":["4 megabytes","5 megabytes","6 megabytes","7 megabytes"]},{"q":"如附圖所示程式碼，如果使用者不願意提供所在位置資訊，在程式碼的err變數（方框處），將取得\n下列哪一種錯誤代號？\n\n<script>\nNavigator.geolocation.getCurrentPosition(successCallBack,errorCallBack);\nfunction errorCallBack(error){\n  var err=error.code();\n}\n<\/script>","a":"3","o":["3","2","1","0"]},{"q":"要使用Offline Web Application，在網站伺服器上要設定下列哪一種MIME type？","a":"1","o":["text/cache-manifest","text/cache","application/cache-manifest","multipart/cache"]},{"q":"如附圖所示程式碼，maximumAge:600000代表的意思應為下列哪一項？\n\nNavigator.geolocation.getCurrentPosition(successCallBack,errorCallBack,{maximumAge:600000});","a":"4","o":["取得使用者6分鐘前的地理位置","取得使用者60秒前的地理位置","取得使用者60分鐘前的地理位置","取得使用者10分鐘前的地理位置"]},{"q":"在離線網路應用程式中，如果發現需要重新下載新的檔案時，會觸發下列哪一種事件？","a":"3","o":["cached","noupdate","updateready","obsolete"]},{"q":"關於Web Workers，下列敘述哪一項錯誤？","a":"2","o":["在執行緒（Thread）中可以使用navigator物件","在執行緒（Thread）中可以使用document物件","在執行緒（Thread）中可以使用XMLHttpRequest物件","在執行緒（Thread）中可以使用WebSockets"]},{"q":"如附圖所示程式碼，底線位置應加入下列哪一段程式碼？\n\n<script>\nwindow.onload=function(){\n  var worker=new SharedWorker(\"test.js\");\n  var log=document.getElementById(\"log\");\n  __________addEventListener(\"message\",show,false);\n  function show(e){\n    log.textContent+=e.data+\" \";\n  }\n}\n<\/script>","a":"4","o":["worker.onconnect=show","worker.port.onconnect=show","worker.onmessage=show","worker.port.onmessage=show"]},{"q":"在網頁中要停止執行緒（Thread）的執行，需使用下列哪一種方法？","a":"1","o":["terminate()","close()","stop()","end()"]},{"q":"在HTML5技術中，要讓JavaScript程式碼可以單獨的執行，不會影響使用者介面上的操作，需使用\n下列哪一種技術？","a":"3","o":["Web Sockets","File System","Web Workers","Cross Document Messaging"]},{"q":"要建立或開啟Indexed Database，需使用下列哪一種介面所定義的方法？","a":"4","o":["IDBObjectStore","IDBDatabase","IDBRequest","IDBFactory"]},{"q":"如附圖所示程式碼，開啟Indexed Database後，建立Object Store時，需將第一行方框內的程式碼加\n入下列哪一行程式碼中？\n\nvar objectStore=evt.currentTarget.result.createObjectStore(\"store\");\nfunction openDB(){\n  var request=window.indexedDB.open(\"myDB\",1);\n  request.onsuccess=function(e){__A__};\n  request.onerror=function(e){__B__};\n  request.onupgradeneeded=function(e){__C__};\n  request.onabort=function(e){__D__};\n}","a":"2","o":["D","C","B","A"]},{"q":"下列哪一種元素，無法進行拖放（Drag and Drop）操作？","a":"3","o":["<img src=\"HTML5_Logo.png\" alt=\"HTML5 Logo\">","<a href=\"http://www.w3.org\">World Wide Web Consortium(W3C)</a>","<div>Drag and Drop</div>","<ul><li draggable=\"true\">HTML5</li></ul>"]},{"q":"如附圖所示程式碼，HTML5提供了支援檔案拖曳（Drag）的功能，應於底線處加入下列哪一段程\n式，才可以完成？\n\nfunction dropHandler(e){\n  e.preventDefault();\n  e.stopPropagation();\n  __________;\n  for(var i=0;i<files.length;i++){\n    alert(files[i].name);\n  }\n}","a":"1","o":["var files=e.dataTransfer.files","var files=e.dataTransfer.types","var files=e.dataTransfer.getData(type)","var files=e.dataTransfer.getData(file)"]},{"q":"在HTML5中，針對網頁上的內容提供了編輯（Editing）API，下列哪一種document物件所提供的方\n法，可以改變一段文字的樣式，如文字的大小、顏色等？","a":"3","o":["queryCommandEnabled()","queryCommandIndeterm()","execCommand()","queryCommandSupported()"]},{"q":"HTML5提供了網頁之間互相傳遞及接收資料的功能，要接收另一個視窗發送的訊息，要使用下列哪\n一種事件？","a":"2","o":["onconnect","onmessage","onload","onreadystatechange"]},{"q":"在HTML5中要單向的從伺服器端發送訊息到瀏覽器端，對於伺服器端的技術，需設定下列哪一項的\nMIME類型？","a":"1","o":["text/event-stream","text/cache-manifest","text/plain","text/html"]},{"q":"當WebSocket物件建立成功後，接受資料時，會引發下列哪一種事件？","a":"3","o":["onconnect","onopen","onmessage","onreadystatechange"]},{"q":"以下哪項是JavaScript的基本功能之一？","a":"1","o":["Single Threaded","Multi Threaded","Single Threaded and Multi Threaded","Simple-Threaded"]},{"q":"在FileSystem API中，要刪除一個資料夾以及此資料夾的檔案，可以使用下列哪一種DirectoryEntry\n介面所提供的方法？","a":"4","o":["delete()","remove()","removeAll()","removeRecursively()"]},{"q":"在HTML5技術中使用Web Notification技術以在用戶端顯示提示訊息，基於安全性考量，於出現提\n示訊息之前需先經過用戶端的允許，下列哪一段程式碼可以完成此功能？","a":"2","o":["navigator.notifications.requestPermission();","window.notifications.requestPermission();","window.notifications.getPermission();","navigator.notifications.getPermission();"]}];
+
+let current = 0, correct = 0, answered = false;
+const shuffledBank = bank.sort(() => Math.random() - 0.5);
+
+function isMulti(q) { return String(q.a).length > 1; }
+function getCorrectSet(q) { return new Set(String(q.a).split('').map(Number)); }
+
+function load() {
+    answered = false;
+    document.getElementById('next-btn').style.display = 'none';
+    document.getElementById('confirm-btn').style.display = 'none';
+    const msg = document.getElementById('result-msg');
+    msg.style.display = 'none';
+    msg.className = 'result-msg';
+
+    const q = shuffledBank[current];
+    const multi = isMulti(q);
+    document.getElementById('stats').innerText = `答對: ${correct} | 題號: ${current + 1}/${shuffledBank.length}`;
+    document.getElementById('pb').style.width = `${((current + 1) / shuffledBank.length * 100).toFixed(1)}%`;
+    document.getElementById('multi-badge').style.display = multi ? 'inline-block' : 'none';
+    document.getElementById('q-content').innerText = q.q;
+
+    const optArea = document.getElementById('opt-area');
+    optArea.innerHTML = '';
+
+    if (multi) {
+        q.o.forEach((text, i) => {
+            const label = document.createElement('label');
+            label.className = 'chk-label';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.value = i + 1;
+            const span = document.createElement('span');
+            span.innerText = `${i + 1}. ${text}`;
+            label.appendChild(cb);
+            label.appendChild(span);
+            optArea.appendChild(label);
+        });
+        document.getElementById('confirm-btn').style.display = 'block';
+    } else {
+        q.o.forEach((text, i) => {
+            const b = document.createElement('button');
+            b.className = 'btn';
+            b.innerText = `${i + 1}. ${text}`;
+            b.onclick = () => checkSingle(i + 1, b);
+            optArea.appendChild(b);
+        });
+    }
+}
+
+function checkSingle(choice, btn) {
+    if (answered) return;
+    answered = true;
+    const q = shuffledBank[current];
+    const ans = Number(String(q.a));
+    document.querySelectorAll('.btn').forEach(b => b.disabled = true);
+    if (choice === ans) {
+        btn.classList.add('correct');
+        correct++;
+        showResult(true);
+    } else {
+        btn.classList.add('wrong');
+        document.querySelectorAll('.btn')[ans - 1].classList.add('correct');
+        showResult(false, `正確答案：${ans}`);
+    }
+    document.getElementById('next-btn').style.display = 'block';
+}
+
+function confirmMulti() {
+    if (answered) return;
+    answered = true;
+    const q = shuffledBank[current];
+    const correctSet = getCorrectSet(q);
+    const labels = document.querySelectorAll('.chk-label');
+    const checkboxes = document.querySelectorAll('.chk-label input[type=checkbox]');
+    const selected = new Set();
+    checkboxes.forEach(cb => { if (cb.checked) selected.add(Number(cb.value)); });
+
+    let allOk = selected.size === correctSet.size;
+    labels.forEach((label, i) => {
+        const num = i + 1;
+        label.querySelector('input').disabled = true;
+        if (correctSet.has(num) && selected.has(num)) {
+            label.classList.add('correct');
+        } else if (correctSet.has(num) && !selected.has(num)) {
+            label.classList.add('missed');
+            allOk = false;
+        } else if (!correctSet.has(num) && selected.has(num)) {
+            label.classList.add('wrong');
+            allOk = false;
+        }
+    });
+
+    if (allOk) { correct++; showResult(true); }
+    else showResult(false, `正確答案：${[...correctSet].sort().join('、')}`);
+
+    document.getElementById('confirm-btn').style.display = 'none';
+    document.getElementById('next-btn').style.display = 'block';
+}
+
+function showResult(ok, hint) {
+    const msg = document.getElementById('result-msg');
+    msg.style.display = 'block';
+    if (ok) {
+        msg.className = 'result-msg ok';
+        msg.innerText = '✓ 答對了！';
+    } else {
+        msg.className = 'result-msg bad';
+        msg.innerText = `✗ 答錯了。${hint || ''}`;
+    }
+}
+
+function next() {
+    current++;
+    if (current < shuffledBank.length) load();
+    else alert(`完成！答對 ${correct} 題，正確率: ${Math.round(correct / shuffledBank.length * 100)}%`);
+}
+
+load();
+</script>
+</body>
+</html>
